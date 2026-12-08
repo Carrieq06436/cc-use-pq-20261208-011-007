@@ -1,7 +1,6 @@
 import {businessDay,money} from '../market/contract.js';
 import {action,element,labelled,request,table,totals} from './client.js';
-
-const recoveryKey = 'harvest-receipt-v1';
+import {forgetPending,readReceiptKey,rememberPending,rememberReceipt} from './terminal-state.js';
 
 const issues = {
   MINIMUM:'未到起订数量',DAY_UNAVAILABLE:'所选日无法到货',
@@ -59,11 +58,7 @@ export function mount(host, cart) {
   const place = action('确认承诺',confirm,{id:'confirm',class:'primary'});
   const quote = action('核算报价',refresh,{id:'quote',class:'primary'});
   const restore = element('input','',{id:'order-key',placeholder:'确认编号',maxlength:48});
-  try {
-    restore.value = sessionStorage.getItem(recoveryKey) ?? '';
-  } catch {
-    restore.value = '';
-  }
+  restore.value = readReceiptKey();
   const recover = action('找回单据',lookup,{id:'recover'});
   const controller = new AbortController();
   let dirty = 0;
@@ -148,20 +143,26 @@ export function mount(host, cart) {
     status.textContent = '正在确认库存承诺';
     performance.mark('confirm-submit');
     restore.value = pending.requestId;
-    try {
-      sessionStorage.setItem(recoveryKey,pending.requestId);
-    } catch {
-      // The visible receipt key remains available if storage is restricted.
-    }
+    rememberReceipt(pending.requestId);
+    // 响应尚未回来前，凭据处于“是否已成交不确定”状态，交接面板据此提示买手抄走。
+    rememberPending(pending.requestId);
     try {
       const completed = await request('/api/orders',{data:pending,signal:controller.signal});
       if (disposed || token !== dirty) return;
+      forgetPending();
       result.replaceChildren(displayReceipt(completed));
       active = null;
       status.textContent = completed.repeated ? '已找回原确认单据' : '已取得库存承诺';
       performance.mark('purchase-result');
     } catch (error) {
+      // 交接或关单中断了响应：本机无法判断是否已成交，保留未决凭据交给交接流程，
+      // 绝不在下一位买手的页面继续渲染或重新确认。
+      if (error.name === 'AbortError') return;
       if (disposed || token !== dirty) return;
+      // 没有拿到服务端状态（连接中断、响应被挂起等）时成交与否不确定，保留未决凭据。
+      if (!Number.isInteger(error.status)) return;
+      // 服务端明确给出错误（如 409/400），此凭据没有成交，未决标记可以撤销。
+      forgetPending();
       status.textContent = error.message;
       if (error.code === 'QUOTE_CHANGED') {
         active = null;

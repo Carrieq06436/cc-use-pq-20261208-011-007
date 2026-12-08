@@ -1,0 +1,166 @@
+{
+  "manifest": {
+    "id": "b81354216880d86c3144b5d3547a0a29e546735d4bd11ecf77f834f282dbe460",
+    "initial": [
+      "storefront-fa463c81.js"
+    ],
+    "initialGzip": 4423
+  },
+  "browser": "141.0.7390.37",
+  "sequences": [
+    {
+      "sequence": "普通浏览对照",
+      "preloadedHandover": false,
+      "assets": [
+        "store-ee8832bf577efd98.css",
+        "storefront-fa463c81.js",
+        "batches-26c2fd12.js"
+      ]
+    },
+    {
+      "sequence": "已完成后交接",
+      "errors": [],
+      "handover": {
+        "stamp": 1796748614200,
+        "wipeMs": 0.09999999962747097
+      },
+      "resources": {
+        "beforeHandover": [
+          "store-ee8832bf577efd98.css",
+          "storefront-fa463c81.js",
+          "purchase-648b0e8d.js"
+        ],
+        "handoverChunk": [
+          "handover-c6d51c13.js"
+        ],
+        "all": [
+          {
+            "name": "store-ee8832bf577efd98.css",
+            "network": 1444,
+            "start": 2.799999998882413
+          },
+          {
+            "name": "storefront-fa463c81.js",
+            "network": 3915,
+            "start": 2.900000000372529
+          },
+          {
+            "name": "purchase-648b0e8d.js",
+            "network": 3055,
+            "start": 95.19999999925494
+          },
+          {
+            "name": "handover-c6d51c13.js",
+            "network": 1772,
+            "start": 378.69999999925494
+          }
+        ]
+      },
+      "recovery": {
+        "recovered": true,
+        "download": "order-1.csv"
+      },
+      "server": {
+        "confirmations": 2,
+        "corn": [
+          [
+            "corn-early",
+            0
+          ],
+          [
+            "corn-late",
+            8
+          ]
+        ],
+        "millet": [
+          [
+            "millet-new",
+            3
+          ]
+        ],
+        "repeated": {
+          "number": "order-1",
+          "repeated": true
+        }
+      },
+      "observed": "已完成单据交接后新终端无残留；独立会话可找回下载；同请求重试只返回原承诺"
+    },
+    {
+      "sequence": "确认响应延迟时交接",
+      "errors": [],
+      "handover": {
+        "stamp": 1796748615164,
+        "wipeMs": 0.19999999925494194
+      },
+      "resources": {
+        "beforeHandover": [
+          "store-ee8832bf577efd98.css",
+          "storefront-fa463c81.js",
+          "purchase-648b0e8d.js"
+        ],
+        "handoverChunk": [
+          "handover-c6d51c13.js"
+        ],
+        "all": [
+          {
+            "name": "store-ee8832bf577efd98.css",
+            "network": 1444,
+            "start": 3.300000000745058
+          },
+          {
+            "name": "storefront-fa463c81.js",
+            "network": 3915,
+            "start": 3.300000000745058
+          },
+          {
+            "name": "purchase-648b0e8d.js",
+            "network": 3055,
+            "start": 95.10000000149012
+          },
+          {
+            "name": "handover-c6d51c13.js",
+            "network": 1772,
+            "start": 311.90000000037253
+          }
+        ]
+      },
+      "recovery": {
+        "recovered": true,
+        "download": "order-1.csv"
+      },
+      "server": {
+        "confirmations": 2,
+        "potato": [
+          [
+            "potato-new",
+            22
+          ]
+        ],
+        "oat": [
+          [
+            "oat-early",
+            3
+          ],
+          [
+            "oat-late",
+            30
+          ]
+        ],
+        "repeated": {
+          "number": "order-1",
+          "repeated": true
+        }
+      },
+      "capturedRequest": {
+        "requestId": "req-f6f11f08-eec9-4fb0-b525-31b41fcec1af",
+        "lines": [
+          {
+            "sku": "potato",
+            "quantity": 3
+          }
+        ]
+      },
+      "observed": "延迟响应在交接后到达也不渲染给下一位；已受理确认照常落账，重试不重复扣库存"
+    }
+  ]
+}

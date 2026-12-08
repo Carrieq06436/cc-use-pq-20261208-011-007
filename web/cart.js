@@ -1,4 +1,4 @@
-const storageKey = 'harvest-cart-v1';
+import {cartStorageKey as storageKey} from './terminal-state.js';
 
 function restore(storage) {
   try {
@@ -49,6 +49,16 @@ export function createCart(storage) {
       else next.set(sku,{...next.get(sku),quantity});
       write(next);
       return true;
+    },
+    clear() {
+      if (rows.size === 0) return;
+      rows = new Map();
+      try {
+        storage.removeItem(storageKey);
+      } catch {
+        // 存储受限时内存中的采购单仍已清空。
+      }
+      for (const listener of listeners) listener(0);
     },
     subscribe(listener) {
       listeners.add(listener);

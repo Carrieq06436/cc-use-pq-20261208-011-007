@@ -1,7 +1,10 @@
 const markup = `<main>
   <header class="hero">
     <div><p class="brand">本地农交会</p><h1>农品订货台</h1><p class="intro">浏览展品，按到货日和批次余量安排采购。</p></div>
-    <button id="cart-open" class="primary" type="button">采购单 <span id="count">0</span></button>
+    <div class="hero-actions">
+      <button id="handover-open" class="terminal" type="button">终端交接</button>
+      <button id="cart-open" class="primary" type="button">采购单 <span id="count">0</span></button>
+    </div>
   </header>
   <form id="search-form" role="search">
     <label>查找商品<input type="search" id="keyword" maxlength="100" placeholder="商品名称或编号"></label>

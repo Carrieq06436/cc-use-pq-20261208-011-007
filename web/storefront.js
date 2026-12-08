@@ -16,6 +16,7 @@ const status = document.querySelector('#status');
 const panel = document.querySelector('#panel');
 const cartCount = document.querySelector('#count');
 const cartOpen = document.querySelector('#cart-open');
+const handoverOpen = document.querySelector('#handover-open');
 const form = document.querySelector('#search-form');
 let controller;
 let panelVersion = 0;
@@ -104,11 +105,46 @@ async function openPanel(view,origin,product) {
   }
 }
 
+async function openHandover(origin) {
+  // 不调用 closePanel：采购面板里可能还有“结果未返回”的确认在等待响应。
+  // 先保留其控制器与未决标记，让交接面板展示凭据；只有真正清空或关闭时才释放。
+  const previous = release;
+  panelVersion++;
+  const version = panelVersion;
+  release = () => {};
+  const close = action('关闭',() => closePanel(origin),{id:'close-panel'});
+  const content = element('div');
+  content.replaceChildren(element('p','正在加载',{role:'status'}));
+  panel.replaceChildren(close,content);
+  panel.hidden = false;
+  panel.dataset.view = 'loading';
+  close.focus();
+  performance.mark('handover-start');
+  try {
+    // 交接功能独立成块，只在买手按下“终端交接”时才下载。
+    const feature = await import('./handover.js');
+    if (version !== panelVersion) return;
+    release = feature.mount(content,cart,() => {
+      closePanel(origin);
+      status.textContent = '终端已清空，欢迎下一位买手选购';
+      void browse();
+    },previous);
+    panel.dataset.view = 'handover';
+    performance.mark('handover-ready');
+  } catch (error) {
+    if (version === panelVersion) {
+      content.replaceChildren(element('p',error.message,{role:'alert'}));
+      panel.dataset.view = 'error';
+    }
+  }
+}
+
 form.addEventListener('submit',event => {
   event.preventDefault();
   void browse();
 });
 cartOpen.addEventListener('click',() => openPanel('purchase',cartOpen));
+handoverOpen.addEventListener('click',() => openHandover(handoverOpen));
 panel.addEventListener('keydown',event => {
   if (event.key === 'Escape') panel.querySelector('#close-panel')?.click();
 });
